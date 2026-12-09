@@ -1,0 +1,1 @@
+# yamada0000000.github.io
