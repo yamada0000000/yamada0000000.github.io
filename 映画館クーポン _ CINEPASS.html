@@ -1,0 +1,355 @@
+<!DOCTYPE html>
+<!-- saved from url=(0044)https://xeniumishova.pages.dev/Unext_ticket/ -->
+<html lang="ja"><head><meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>映画館クーポン | CINEPASS</title>
+<link href="./映画館クーポン _ CINEPASS_files/css2" rel="stylesheet">
+<style>
+  :root{
+    --bg:#f5f6f8; --card:#fff; --sub:#f2f2f2; --text:#1a1a1a; --muted:#555;
+    --line:#e3e5e8; --primary:#0a7fd9; --primary-dark:#0868b3; --hero:#1f2733;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:"Noto Sans JP",sans-serif;background:var(--bg);color:var(--text);line-height:1.6}
+  header{position:sticky;top:0;z-index:10;height:52px;background:#fff;display:flex;align-items:center;justify-content:space-between;padding:0 14px;border-bottom:1px solid var(--line)}
+  .logo{display:flex;align-items:center;gap:6px;font-weight:700;font-size:22px;letter-spacing:.5px}
+  .logo svg{width:20px;height:22px}
+  .menu-btn{background:none;border:0;width:36px;height:30px;display:flex;flex-direction:column;justify-content:space-between;padding:4px 2px;cursor:pointer}
+  .menu-btn span{display:block;height:2px;background:#111;border-radius:2px}
+  .drawer{position:fixed;inset:52px 0 auto auto;width:240px;background:#fff;border-left:1px solid var(--line);border-bottom:1px solid var(--line);transform:translateX(100%);transition:.25s;z-index:9}
+  .drawer.open{transform:none}
+  .drawer a{display:block;padding:14px 18px;color:var(--text);text-decoration:none;border-bottom:1px solid var(--line)}
+  .hero{position:relative;overflow:hidden;background:var(--hero);color:#fff;padding:64px 14px 36px}
+  .hero::before{content:"";position:absolute;inset:0;background:
+    radial-gradient(circle at 76% 40%,rgba(255,255,255,.12) 0 52px,transparent 53px),
+    linear-gradient(90deg,transparent 25%,rgba(255,255,255,.05) 25% 50%,transparent 50%),
+    linear-gradient(180deg,rgba(255,255,255,.04),transparent)}
+  .hero h1{position:relative;font-size:28px;line-height:1.35;font-weight:700}
+  .hero p{position:relative;margin-top:16px;font-size:14px}
+  main{max-width:720px;margin:0 auto;padding:48px 12px 60px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:44px 16px 28px;margin-bottom:48px}
+  .card h2{font-size:20px;font-weight:700;margin-bottom:16px}
+  .coupon{background:var(--sub);border-radius:8px;padding:16px;margin-bottom:12px}
+  .coupon h3{font-size:15px;font-weight:700;margin-bottom:10px}
+  .coupon .meta{font-size:13px;color:var(--muted)}
+  .btns{display:flex;flex-direction:column;align-items:flex-start;gap:8px;margin-top:12px}
+  .btn{font:inherit;font-weight:700;font-size:15px;border-radius:7px;padding:9px 13px;cursor:pointer;border:2px solid var(--primary)}
+  .btn-primary{background:var(--primary);color:#fff}
+  .btn-primary:hover{background:var(--primary-dark);border-color:var(--primary-dark)}
+  .btn-outline{background:#fff;color:var(--primary)}
+  .btn:disabled{opacity:.4;cursor:not-allowed}
+  .pending{opacity:.45;pointer-events:none}
+  .empty{color:var(--muted);font-size:14px}
+  .points{display:flex;justify-content:space-between;align-items:center;background:var(--sub);border-radius:8px;padding:12px 16px;margin-bottom:20px;font-size:14px}
+  .points b{font-size:20px}
+  label{display:block;font-size:13px;font-weight:700;margin:16px 0 6px}
+  select{width:100%;font:inherit;padding:10px;border:1px solid #ccc;border-radius:6px;background:#fff}
+  .price{margin:16px 0;font-size:14px}
+  .note{font-size:12px;color:var(--muted);margin-top:8px}
+  footer{text-align:center;font-size:12px;color:var(--muted);padding:24px}
+  .modal{position:fixed;inset:0;background:rgba(0,0,0,.55);display:none;align-items:center;justify-content:center;padding:16px;z-index:20}
+  .modal.show{display:flex}
+  .modal-box{background:#fff;border-radius:12px;padding:24px 20px;width:100%;max-width:360px;text-align:center}
+  .modal-box h3{font-size:16px;margin-bottom:12px}
+  .code{font-family:monospace;font-size:22px;letter-spacing:3px;background:var(--sub);padding:12px;border-radius:6px;margin:12px 0}
+  .barcode{height:56px;margin:8px auto;display:flex;justify-content:center;gap:1px}
+  .barcode i{display:block;background:#111}
+  #useView{display:none}
+  body.using #useView{display:block}
+  body.using .hero, body.using #mainView, body.using footer{display:none}
+  .use-card{padding:52px 16px 40px}
+  .use-lead{font-size:16px;color:#333;margin-bottom:44px}
+  .use-coupon{background:var(--sub);border-radius:8px;padding:18px 16px;margin-bottom:44px}
+  .use-coupon h3{font-size:14px;font-weight:700;margin-bottom:8px}
+  .use-coupon p{font-size:15px;color:#333}
+  .warn{color:#e5221f;font-weight:700;font-size:15px;line-height:1.55;margin-bottom:16px}
+  .btn-staff{display:block;width:calc(100% - 36px);margin:0 auto;background:#f02222;border:0;color:#fff;font:inherit;font-weight:700;font-size:16px;padding:12px;border-radius:7px;cursor:pointer}
+  .btn-staff:hover{background:#d41a1a}
+  .btn-staff:disabled{background:#bbb;cursor:not-allowed}
+  .refund{display:block;margin:40px auto 0;background:none;border:0;font:inherit;font-weight:700;font-size:16px;color:#444;text-decoration:underline;text-underline-offset:6px;cursor:pointer}
+  .notes{margin-top:56px;color:#aaa;font-size:12px;line-height:1.75}
+  .notes h4{font-size:12px;margin-bottom:10px}
+  .back{display:inline-block;margin:0 0 16px;background:none;border:0;font:inherit;font-size:14px;color:var(--primary);cursor:pointer}
+  #doneView{display:none;min-height:calc(100vh - 52px);flex-direction:column}
+  body.done #doneView{display:flex}
+  body.done .hero, body.done #mainView, body.done #useView, body.done > footer{display:none}
+  .done-main{flex:1;padding:48px 10px 0}
+  .done-card{background:#fff;border:1px solid var(--line);border-radius:12px;padding:50px 16px 46px;max-width:720px;margin:0 auto}
+  .done-card h2{font-size:23px;font-weight:700;line-height:1.5;margin-bottom:18px}
+  .done-card p{font-size:14px;color:#555;margin-bottom:46px}
+  .btn-home{display:block;width:calc(100% - 36px);margin:0 auto;background:var(--primary);color:#fff;border:0;font:inherit;font-weight:700;font-size:16px;padding:10px;border-radius:7px;cursor:pointer}
+  .btn-home:hover{background:var(--primary-dark)}
+  .done-footer{margin-top:220px;height:200px;display:flex;align-items:center;justify-content:center;background:
+    radial-gradient(circle at 38% 0,#d6d8dc 0 95px,transparent 96px),
+    radial-gradient(circle at 46% 100%,#d6d8dc 0 95px,transparent 96px),
+    linear-gradient(135deg,#d9dbdf 0 18%,transparent 18%),
+    linear-gradient(225deg,#d9dbdf 0 15%,transparent 15%),
+    #e8e9ec}
+  .done-footer .logo{font-size:26px}
+  .dlg{position:fixed;inset:0;background:rgba(40,50,60,.55);display:none;align-items:center;justify-content:center;padding:10px;z-index:25}
+  .dlg.show{display:flex}
+  .dlg-box{background:#fff;border-radius:12px;width:100%;max-width:400px;overflow:hidden}
+  .dlg-box h3{font-size:18px;font-weight:700;padding:18px 16px 14px;border-bottom:1px solid var(--line)}
+  .dlg-box p{font-size:15px;color:#333;padding:22px 16px 26px;line-height:1.7}
+  .dlg-actions{display:flex;justify-content:flex-end;gap:8px;padding:0 16px 16px}
+  .dlg-actions button{border:0;font:inherit;font-weight:700;font-size:16px;color:#fff;padding:9px 12px;border-radius:7px;cursor:pointer}
+  .dlg-cancel{background:#a5a8ad}
+  .dlg-ok{background:#f02222}
+  .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#222;color:#fff;padding:10px 18px;border-radius:20px;font-size:14px;opacity:0;transition:.3s;pointer-events:none;z-index:30}
+  .toast.show{opacity:1}
+
+  .logo img {
+    display: block;
+    width: 140px;
+    height: 30px;
+    object-fit: contain;
+}
+
+  #backBtn {
+      visibility: hidden;
+  }
+body {
+    padding-top: 60px;
+}
+
+.top-black {
+    position: fixed;
+    top: -2px;
+    left: 0;
+    width: 100%;
+    height: 20px;
+    background: black;
+    z-index: 99999;
+}
+</style>
+</head>
+<body class="">
+<div class="top-black"></div>
+<header>
+  <div class="logo">
+    <img src="./映画館クーポン _ CINEPASS_files/unext_logo.svg" alt="CINEPASS">
+  </div>
+  <button class="menu-btn" id="menuBtn" aria-label="メニュー"><span></span><span></span><span></span></button>
+</header>
+<nav class="drawer" id="drawer">
+  <a href="https://xeniumishova.pages.dev/Unext_ticket/#issued">発行済クーポン</a>
+  <a href="https://xeniumishova.pages.dev/Unext_ticket/#issue">クーポンを発行</a>
+  <a href="https://xeniumishova.pages.dev/Unext_ticket/#">マイページ</a>
+  <a href="https://xeniumishova.pages.dev/Unext_ticket/#">ヘルプ</a>
+</nav>
+
+<section class="hero">
+  <h1>映画館クーポン<br>（月額プラン特典※）</h1>
+  <p>U-NEXTポイントを利用して、映画引換クーポンの発行や映画チケットの購入ができます。</p>
+</section>
+
+<main id="useView">
+  <button class="back" id="backBtn">あ</button>
+  <section class="card use-card" id="useCard">
+    <p class="use-lead">このクーポン画面を劇場チケットカウンターでご提示ください。</p>
+    <div class="use-coupon">
+      <h3 id="uName">飲食・グッズ割引クーポン 200円分</h3>
+      <p id="uTheater">サンプルシネマ</p>
+      <p id="uExpires">2026年11月16日 00:00まで有効</p>
+    </div>
+    <p class="warn">下記のボタンは劇場スタッフ用です。<br>誤ってご自身でボタンを押してしまわないようご注意ください。</p>
+    <button class="btn-staff" id="staffBtn">スタッフ確認</button>
+    <button class="refund" id="refundBtn">クーポンの払い戻し</button>
+    <div class="notes">
+      <h4>注意事項</h4>
+      <p>チケット転売サイト、ネットオークション、SNSを通じた個人間売買等によって営利を目的としてクーポンを第三者に転売することを禁止しています。</p>
+      <p>転売されたクーポンは利用できない場合があります。また転売されたクーポンが利用できなくとも、当社はポイントの返還や金銭的な保証を一切行いません。</p>
+      <p>なお、営利を目的としたクーポンの第三者への転売が発覚した場合、クーポンの発行者から該当ポイント相当額の違約金を申し受ける場合があります。</p>
+      <p>※本ページはデモサイトです。実際の劇場ではご利用いただけません。</p>
+    </div>
+  </section>
+</main>
+
+<div id="doneView">
+  <main class="done-main">
+    <section class="done-card">
+      <h2>クーポンのご利用ありがとうございました</h2>
+      <p>クーポンの適用が完了しました。</p>
+      <button class="btn-home" id="homeBtn">ホーム</button>
+    </section>
+  </main>
+  <div class="done-footer">
+    <div class="logo">
+      <svg viewBox="0 0 20 22"><path d="M10 0 20 4v8c0 5-4.3 8.8-10 10C4.3 20.8 0 17 0 12V4z" fill="#111"></path><path d="M7 6v7a3 3 0 0 0 6 0V6" stroke="#fff" stroke-width="2" fill="none"></path></svg>
+      CINEPASS
+    </div>
+  </div>
+</div>
+
+<main id="mainView">
+  <section class="card" id="issued">
+    <h2>発行済クーポン</h2>
+    <div id="couponList"><p class="empty">発行済のクーポンはありません。</p></div>
+  </section>
+
+  <section class="card" id="issue">
+    <h2>クーポンを発行</h2>
+    <div class="points"><span>保有ポイント</span><b><span id="pts">∞</span> pt</b></div>
+
+    <label for="theater">映画館</label>
+    <select id="theater"><option value="0">イオンシネマ</option><option value="1">スターライト劇場</option><option value="2">シネマポート</option><option value="3">ムービーガーデン</option></select>
+
+    <label for="type">クーポンの種類</label>
+    <select id="type"><option value="0">映画鑑賞券（一般）</option><option value="1">映画鑑賞券（3D対応）</option><option value="2">飲食・グッズ割引クーポン 200円分</option><option value="3">飲食・グッズ割引クーポン 500円分</option><option value="4">飲食・グッズ割引クーポン 1000円分</option></select>
+
+    <p class="price">必要ポイント：<b id="cost">1,500</b> pt</p>
+    <button class="btn btn-primary" id="issueBtn">クーポンを発行する</button>
+    <p class="note">※月額プラン加入中の方が対象です。発行後のキャンセルはできません。</p>
+  </section>
+</main>
+
+<footer>© CINEPASS（デモサイト）</footer>
+
+<div class="dlg" id="staffDlg" role="dialog" aria-modal="true" aria-labelledby="dlgTitle">
+  <div class="dlg-box">
+    <h3 id="dlgTitle">確認</h3>
+    <p id="dlgMsg">クーポンの特典を適用し、お客様に飲食・グッズの割引をしてください。</p>
+    <div class="dlg-actions">
+      <button class="dlg-cancel" id="dlgCancel">キャンセル</button>
+      <button class="dlg-ok" id="dlgOk">スタッフ確認</button>
+    </div>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+const THEATERS = ["イオンシネマ","スターライト劇場","シネマポート","ムービーガーデン"];
+const TYPES = [
+  {name:"映画鑑賞券（一般）", cost:1500},
+  {name:"映画鑑賞券（3D対応）", cost:1900},
+  {name:"飲食・グッズ割引クーポン 200円分", cost:200},
+  {name:"飲食・グッズ割引クーポン 500円分", cost:500},
+  {name:"飲食・グッズ割引クーポン 1000円分", cost:1000}
+];
+const KEY = "cinepass-demo-v1";
+let state;
+try { state = JSON.parse(localStorage.getItem(KEY)); } catch(e) {}
+if (!state) state = {points:2400, coupons:[
+  {id:1, name:"飲食・グッズ割引クーポン 200円分", theater:"サンプルシネマ", expires:"2026-11-16T00:00", code:"CP4K7Q2M9X"}
+]};
+// 旧バージョンで保存された「使用済み」フラグを除去
+state.coupons.forEach(c => delete c.used);
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch(e) {} };
+const $ = id => document.getElementById(id);
+
+// 押下時に薄暗くして1〜2秒のランダム待機後に処理を実行（連打防止）
+function delayed(btn, fn){
+  if (btn.classList.contains("pending")) return;
+  btn.classList.add("pending");
+  const ms = 1000 + Math.random() * 1000;
+  setTimeout(() => { btn.classList.remove("pending"); fn(); }, ms);
+}
+
+function fmt(iso){
+  const d = new Date(iso), p = n => String(n).padStart(2,"0");
+  return `${d.getFullYear()}年${d.getMonth()+1}月${d.getDate()}日 ${p(d.getHours())}:${p(d.getMinutes())}まで有効`;
+}
+function genCode(){
+  const c="ABCDEFGHJKLMNPQRSTUVWXYZ23456789"; let s="CP";
+  for(let i=0;i<8;i++) s+=c[Math.floor(Math.random()*c.length)];
+  return s;
+}
+function toast(msg){ const t=$("toast"); t.textContent=msg; t.classList.add("show"); setTimeout(()=>t.classList.remove("show"),2000); }
+
+function render(){
+  $("pts").textContent = "∞";
+  const list = $("couponList");
+  list.innerHTML = state.coupons.length ? "" : '<p class="empty">発行済のクーポンはありません。</p>';
+  state.coupons.forEach(c=>{
+    const el = document.createElement("div");
+    el.className = "coupon";
+    el.innerHTML = `<h3></h3><p class="meta"></p><p class="meta">${fmt(c.expires)}</p>
+      <div class="btns"><button class="btn btn-primary" data-use>クーポンを利用</button>
+      <button class="btn btn-outline" data-mail>メールで送る</button></div>`;
+    el.querySelector("h3").textContent = c.name;
+    el.querySelector(".meta").textContent = c.theater;
+    el.querySelector("[data-use]").onclick = e => {
+      const b = e.currentTarget;
+      delayed(b, () => openModal(c));
+    };
+    el.querySelector("[data-mail]").onclick = () => {
+      location.href = "mailto:?subject=" + encodeURIComponent("映画館クーポン") +
+        "&body=" + encodeURIComponent(`${c.name}\n${c.theater}\nコード: ${c.code}\n${fmt(c.expires)}`);
+    };
+    list.appendChild(el);
+  });
+  updateCost();
+}
+function updateCost(){
+  const t = TYPES[$("type").value];
+  $("cost").textContent = t.cost.toLocaleString();
+}
+
+let current = null;
+function openModal(c){
+  current = c;
+  $("uName").textContent = c.name;
+  $("uTheater").textContent = c.theater;
+  $("uExpires").textContent = fmt(c.expires);
+  // 映画鑑賞券では払い戻しボタンを出さない
+  $("refundBtn").style.display = c.name.includes("鑑賞券") ? "none" : "";
+  document.body.classList.add("using");
+  window.scrollTo(0,0);
+}
+function closeUse(){ document.body.classList.remove("using"); render(); window.scrollTo(0,0); }
+$("backBtn").onclick = closeUse;
+$("staffBtn").onclick = e => {
+  const b = e.currentTarget;
+  delayed(b, () => {
+    $("dlgMsg").textContent = current.name.includes("鑑賞券")
+      ? "クーポンの特典を適用し、お客様に映画チケットを発券してください。"
+      : "クーポンの特典を適用し、お客様に飲食・グッズの割引をしてください。";
+    $("staffDlg").classList.add("show");
+  });
+};
+const closeDlg = () => $("staffDlg").classList.remove("show");
+$("dlgCancel").onclick = closeDlg;
+$("staffDlg").onclick = e => { if (e.target.id === "staffDlg") closeDlg(); };
+$("dlgOk").onclick = e => {
+  const b = e.currentTarget;
+  delayed(b, () => {
+    closeDlg();
+    state.coupons = state.coupons.filter(c => c !== current); save();
+    document.body.classList.remove("using");
+    document.body.classList.add("done");
+    window.scrollTo(0,0);
+  });
+};
+$("homeBtn").onclick = e => {
+  const b = e.currentTarget;
+  delayed(b, () => {
+    document.body.classList.remove("done");
+    render(); window.scrollTo(0,0);
+  });
+};
+$("refundBtn").onclick = () => {
+  const t = TYPES.find(t=>t.name===current.name);
+  const pt = t ? t.cost : 0;
+  if (!confirm(`このクーポンを払い戻しますか？\n${pt.toLocaleString()}ptが返還されます。`)) return;
+  state.coupons = state.coupons.filter(c=>c!==current); save();
+  toast("クーポンを払い戻しました");
+  closeUse();
+};
+
+THEATERS.forEach((t,i)=>$("theater").add(new Option(t,i)));
+TYPES.forEach((t,i)=>$("type").add(new Option(t.name,i)));
+$("type").onchange = updateCost;
+$("issueBtn").onclick = () => {
+  const t = TYPES[$("type").value];
+  const exp = new Date(); exp.setDate(exp.getDate()+10); exp.setHours(0,0,0,0);
+  state.coupons.unshift({id:Date.now(), name:t.name, theater:THEATERS[$("theater").value], expires:exp.toISOString(), code:genCode()});
+  save(); render(); toast("クーポンを発行しました");
+  $("issued").scrollIntoView({behavior:"smooth"});
+};
+$("menuBtn").onclick = () => $("drawer").classList.toggle("open");
+render();
+</script>
+
+
+</body></html>
